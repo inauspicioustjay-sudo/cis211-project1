@@ -49,7 +49,7 @@ def home_page():
         "Public alias": "CIS 211 Student",
         "Course": "CIS 211 - Internet and Emerging Technologies",
         "Current focus": "Python web apps with Streamlit",
-        "Interest outside class": "Chess",
+        "Interests outside class": "Chess and drawing",
         "Goal": "Explain clearly how an input becomes an output",
     }
     for label, value in profile.items():
