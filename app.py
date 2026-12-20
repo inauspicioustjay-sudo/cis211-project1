@@ -21,13 +21,13 @@ def home_page():
     st.caption("Student demonstration. Public alias only; no private contact details are shown.")
 
     st.write(
-        "Welcome! I'm a student in CIS 211, Internet and Emerging Technologies, and this "
-        "portfolio collects what I have practiced this term. It is written for my instructor, "
-        "my classmates, and anyone curious about how a beginner turns Python into a small "
-        "working web app. The Coursework page describes two earlier labs and what each one "
-        "taught me. The Event Planner page is a fictional campus-event budget calculator that "
-        "shows inputs flowing through tested functions into a clear result. I built it with "
-        "AI assistance and tested the results myself."
+        "I am a student in CIS 211. This portfolio was created to demonstrate what I have "
+        "practiced this term. It is intended for my instructor, classmates and anybody who "
+        "might be curious on how a beginner such as myself turns Python into a small working "
+        "web app, utilizing AI assistance. The Coursework page describes two earlier labs and"
+        " what I learned and performed for each one. The Event Planner page is a fictional "
+        "campus event budget calculator that shows inputs flowing through functions that I "
+        "have tested. I built this with AI assistance and tested the results myself."
     )
 
     st.subheader("Skills I am building")
