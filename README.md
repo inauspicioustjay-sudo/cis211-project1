@@ -2,7 +2,7 @@
 
 A three-page Streamlit app for CIS 211 (Internet and Emerging Technologies).
 
-**Live app:** REPLACE_WITH_YOUR_STREAMLIT_APP_URL
+**Live app:** https://cis211-projec-ovqqtjyjrxru74wk7nea8k.streamlit.app/
 
 ## Purpose and audience
 A small learning portfolio for my instructor, classmates, and anyone curious how a
