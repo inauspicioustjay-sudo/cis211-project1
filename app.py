@@ -8,29 +8,144 @@ from planner import REFRESHMENT_PRICES, ROOM_FEES, calculate_event_cost, budget_
 st.set_page_config(page_title="Learning Portfolio", layout="centered")
 
 
+def money(amount):
+    """Format a number as dollars for display, e.g. -10 -> "-$10.00"."""
+    # Formatting happens only here in the interface. planner.py keeps returning
+    # plain numbers so the app can still compare and add them.
+    sign = "-" if amount < 0 else ""
+    return f"{sign}${abs(amount):,.2f}"
+
+
 def home_page():
     st.title("Learning Portfolio")
-    st.caption("Student demonstration. Use a fictional persona or a public alias.")
-    # TODO 3: Add your introduction, a list of at least four skills displayed
-    # with a loop, and a profile dictionary with three labeled key-value pairs.
-    st.info("Starter Home page: replace this message with your content.")
+    st.caption("Student demonstration. Public alias only; no private contact details are shown.")
+
+    st.write(
+        "Welcome! I'm a student in CIS 211, Internet and Emerging Technologies, and this "
+        "portfolio collects what I have practiced this term. It is written for my instructor, "
+        "my classmates, and anyone curious about how a beginner turns Python into a small "
+        "working web app. The Coursework page describes two earlier labs and what each one "
+        "taught me. The Event Planner page is a fictional campus-event budget calculator that "
+        "shows inputs flowing through tested functions into a clear result. I built it with "
+        "AI assistance and tested the results myself."
+    )
+
+    st.subheader("Skills I am building")
+    skills = [
+        "Writing Python functions that return values",
+        "Organizing data with lists and dictionaries",
+        "Using if/else decisions and testing boundary cases",
+        "Building Streamlit pages with input widgets",
+        "Saving work with Git commits and GitHub",
+        "Deploying an app to Streamlit Community Cloud",
+    ]
+    # One loop displays every skill, so adding or editing a list item
+    # changes the page without writing another st.write line.
+    for skill in skills:
+        st.write(f"- {skill}")
+
+    st.subheader("Profile")
+    profile = {
+        "Public alias": "CIS 211 Student",
+        "Course": "CIS 211 - Internet and Emerging Technologies",
+        "Current focus": "Python web apps with Streamlit",
+        "Interest outside class": "Chess",
+        "Goal": "Explain clearly how an input becomes an output",
+    }
+    for label, value in profile.items():
+        st.write(f"**{label}:** {value}")
 
 
 def coursework_page():
     st.title("Coursework Showcase")
-    # TODO 4: Describe two earlier CIS 211 labs. Explain the purpose, relevant
-    # Python/Streamlit concepts, and what YOU learned. Do not expose grades.
-    st.info("Starter Coursework page: add two accurate lab descriptions.")
+    st.write("Two earlier CIS 211 labs and what I learned from each. No grades or lab source code are shown.")
+
+    # Each lab is a dictionary so its title and description stay together;
+    # the loop below displays every lab the same way.
+    labs = [
+        {
+            "title": "Lab 4: Gotham Chess Club NYC information page",
+            "description": (
+                "Lab 4 was a one-page Streamlit site for a fictional campus chess club. "
+                "I stored the meeting details in a dictionary and the club activities in a list, "
+                "and used Markdown for bold and italic text, numbered lists, and a link. "
+                "The main concepts were lists, dictionaries, for loops, and the difference between "
+                "Markdown formatting and the Python data behind it. What stuck with me was that when "
+                "I added a fourth activity to the list, it showed up on the page without any new "
+                "display code, because the loop handles every item. I also learned to open the live "
+                "link in an incognito window to make sure a normal visitor could actually see it."
+            ),
+        },
+        {
+            "title": "Lab 5: Bright Bakery order calculator",
+            "description": (
+                "Lab 5 was an interactive order calculator for a fictional bakery that turned a "
+                "product, a quantity, and a pickup or delivery choice into a live price quote. "
+                "I used a menu dictionary for prices, two functions for the discount and shipping "
+                "rules, if/else decisions, and Streamlit widgets such as a selectbox, number input, "
+                "and checkbox, plus a table and an optional bar chart. The specific thing I learned "
+                "was how much one comparison operator matters: using >= instead of > is what lets an "
+                "order of exactly $50.00 get the discount. I also learned to keep the quote outside "
+                "the button so it updates every time an input changes."
+            ),
+        },
+    ]
+    for lab in labs:
+        st.subheader(lab["title"])
+        st.write(lab["description"])
 
 
 def planner_page():
     st.title("Campus Event Budget Planner")
     st.caption("Fictional estimate only. No bookings, payments, or records are saved by this app.")
-    # TODO 5: Add attendees, package, room, budget, and show-chart controls.
-    # TODO 6: Call calculate_event_cost and budget_balance with current inputs.
-    # TODO 7: Show the four cost amounts, remaining budget, and clear status.
-    # TODO 8: Use a table and an optional chart of the two actual cost components.
-    st.info("Starter Planner page: controls and calculations are not implemented yet.")
+
+    st.subheader("Event details")
+    # Attendance uses only whole-number arguments and the budget uses only
+    # decimal arguments; mixing int and float bounds makes Streamlit raise an error.
+    attendees = st.number_input("Attendees", min_value=1, max_value=200, value=20, step=1)
+    # The dropdown choices come from the dictionaries in planner.py, so the
+    # prices and names are defined in one place only.
+    package = st.selectbox("Refreshment package", list(REFRESHMENT_PRICES.keys()))
+    room = st.selectbox("Room", list(ROOM_FEES.keys()))
+    budget = st.number_input(
+        "Budget ($)", min_value=0.0, max_value=2000.0, value=100.0, step=0.01, format="%.2f"
+    )
+    show_chart = st.checkbox("Show cost chart", value=True)
+
+    # No Calculate button: Streamlit reruns this function every time a widget
+    # value is committed, so these two calls always use the current inputs.
+    result = calculate_event_cost(attendees, package, room)
+    remaining = budget_balance(budget, result["total"])
+
+    st.subheader("Estimate")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Refreshment subtotal", money(result["subtotal"]))
+    col2.metric("Discount", money(result["discount"]))
+    col3.metric("Room fee", money(result["room_fee"]))
+
+    col4, col5 = st.columns(2)
+    col4.metric("Total estimate", money(result["total"]))
+    col5.metric("Remaining budget", money(remaining))
+
+    # The status is written in words (not only a color) and uses >= so that
+    # a remaining balance of exactly $0.00 counts as Within budget.
+    if remaining >= 0:
+        st.success("Status: Within budget")
+    else:
+        st.error("Status: Over budget")
+
+    st.subheader("Cost components")
+    # Only the two real parts of the total are listed. Adding the total as a
+    # third row would double-count it; these two rows already sum to the total.
+    components = {
+        "Component": ["Refreshments after discount", "Room"],
+        "Cost ($)": [round(result["subtotal"] - result["discount"], 2), result["room_fee"]],
+    }
+    st.dataframe(components, hide_index=True)
+    # Only the chart sits inside the checkbox condition, so hiding it never
+    # hides the quote or the table.
+    if show_chart:
+        st.bar_chart(components, x="Component", y="Cost ($)")
 
 
 # Supplied navigation: these three callbacks are the app's three pages.
