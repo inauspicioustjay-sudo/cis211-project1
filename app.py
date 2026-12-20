@@ -134,6 +134,38 @@ def planner_page():
     else:
         st.error("Status: Over budget")
 
+    # Improvement: walk the visitor through THIS estimate step by step.
+    # Every number comes from the same result dictionary shown above, so the
+    # explanation can never disagree with the quote.
+    with st.expander("How this estimate works"):
+        unit_price = REFRESHMENT_PRICES[package]
+        st.write(
+            f"1. **Refreshments:** {attendees} attendees x {money(unit_price)} per person "
+            f"({package}) = {money(result['subtotal'])}."
+        )
+        if result["discount"] > 0:
+            st.write(
+                f"2. **Discount:** {attendees} is 50 or more attendees, so refreshments get "
+                f"10% off: -{money(result['discount'])}."
+            )
+        else:
+            st.write(
+                f"2. **Discount:** the 10% refreshment discount starts at 50 attendees. "
+                f"{attendees} is below that, so the discount is $0.00."
+            )
+        st.write(
+            f"3. **Room:** the {room} is a flat {money(result['room_fee'])} for the whole event. "
+            "It is never discounted and never charged per person."
+        )
+        st.write(
+            f"4. **Total:** {money(result['subtotal'])} - {money(result['discount'])} + "
+            f"{money(result['room_fee'])} = {money(result['total'])}."
+        )
+        st.write(
+            f"5. **Remaining budget:** {money(budget)} - {money(result['total'])} = {money(remaining)}. "
+            "Exactly $0.00 remaining means the budget is just enough, so it still counts as Within budget."
+        )
+
     st.subheader("Cost components")
     # Only the two real parts of the total are listed. Adding the total as a
     # third row would double-count it; these two rows already sum to the total.

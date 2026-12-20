@@ -13,7 +13,8 @@ beginner turns Python into a working web app. It is published under a public ali
 - **Coursework** - descriptions of two earlier CIS 211 labs and what I learned from each.
 - **Event Planner** - a fictional campus-event budget calculator. It estimates refreshments
   and a room fee, applies a 10% refreshment discount at 50 or more attendees, compares the
-  total with a budget, and shows a cost table and an optional chart.
+  total with a budget, and shows a cost table, an optional chart, and a step-by-step
+  "How this estimate works" explanation.
 
 ## Run it yourself
 ```sh
@@ -33,7 +34,7 @@ python -m unittest -v test_planner.py
 ## Credits and AI assistance
 The navigation starter, specification, tests, and sample rates were supplied by the course.
 I used an AI coding assistant (Claude) to help write and review the calculation functions,
-and the planner page, and I tested the results myself.
+the planner page, and the explanation expander, and I tested the results myself.
 The app does not use AI while it runs and needs no API key or subscription.
 
 ## Known limits
